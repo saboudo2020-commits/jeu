@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>4ème Année</title>
+    <style>
+        *{box-sizing:border-box} body{font-family:Arial;margin:0;background:#eef2ff}
+        .header{background:#1e293b;color:white;padding:12px 12px 14px;position:relative}
+        .header h2{margin:0;font-size:21px;line-height:1.2;padding-right:75px}
+        .top-right{position:absolute;right:10px;top:12px;text-align:center;font-size:12px;font-weight:bold}
+        .pill{display:inline-block;padding:7px 13px;border-radius:20px;font-weight:bold;font-size:14px;margin:3px}
+        .pink{background:#fda4af;color:#7f1d1d}.yellow{background:#fde68a}.grey{background:#e2e8f0}.dark{background:#1e293b;color:white}.white{background:white}.blue{background:#e0f2fe}
+        .niv{width:72%;margin:8px auto;display:block;padding:13px;border:0;border-radius:25px;font-size:18px;font-weight:bold;color:white;cursor:pointer}
+        .n1{background:#16a34a}.n2{background:#f59e0b}.n3{background:#dc2626}
+        .card{background:white;margin:12px;border-radius:15px;padding:16px;box-shadow:0 2px 10px #0001}
+        .timer{background:#0f172a;color:white;border-radius:12px;padding:12px;display:flex;justify-content:space-between;font-weight:bold;font-size:16px}
+        button.opt{width:100%;padding:14px;margin:7px 0;border:2px solid #cbd5e1;background:#f8fafc;border-radius:12px;font-size:18px;text-align:left;cursor:pointer}
+        button.opt.correct{background:#16a34a;color:white;border-color:#16a34a}
+        button.opt.wrong{background:#dc2626;color:white;border-color:#dc2626}
+        .hidden{display:none}
+        .matiere{background:white;padding:18px;margin:10px;border-radius:15px;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 2px 8px #0002}
+    </style></head>
+<body>
+
+<!-- ACCUEIL MATIERES -->
+<div id="accueil">
+    <div style="padding:15px;text-align:center"><h1 style="color:#2563eb">📚 4ème Année</h1><p>Choisis ta matière</p>
+        <div class="matiere" onclick="showPage('jeu')">📖 Français<br><small>Le Suffixe : ment - tion - ssion</small></div>
+        <div class="matiere">🔢 Maths<br><small>Bientôt</small></div>
+        <div class="matiere">🔬 Sciences<br><small>Bientôt</small></div>
+        <div class="matiere">🌍 Histoire-Géo<br><small>Bientôt</small></div>
+    </div></div>
+
+<!-- JEU SUFFIXE EXACT -->
+<div id="jeu" class="hidden">
+    <div class="header">
+        <div class="top-right">📱<br>Téléphone</div>
+        <h2>📚 Le Suffixe : ment - tion - ssion</h2>
+        <div style="margin-top:10px">
+            <span class="pill pink">🧑 J</span>
+            <span class="pill yellow">🏅 Total : <span id="total">0</span> / 30</span>
+            <span class="pill grey">☁️ Non connecté</span><br>
+            <span class="pill dark">🧑‍🏫 Maître</span>
+            <span class="pill white">✉️ MODE : Auto - 📱 Téléphone</span><br>
+            <span class="pill white">✏️ Prénom</span>
+        </div>
+    </div>
+
+    <div style="text-align:center;padding:10px 0 0">
+        <button class="niv n1" onclick="start(1)">🟢 Niveau 1 - Facile</button>
+        <button class="niv n2" onclick="start(2)">🟡 Niveau 2 - Moyen</button>
+        <button class="niv n3" onclick="start(3)">🔴 Niveau 3 - Difficile</button>
+    </div>
+
+    <div id="zoneQuiz" class="hidden">
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+                <span>Question <span id="qnum">1</span> / 10 (Niveau <span id="nivAff">1</span>) • 🧑 J</span>
+                <span class="pill blue">🟢 Entoure le suffixe</span>
+                <span class="pill grey">Score : <span id="score">0</span> / 10</span>
+            </div>
+            <div class="timer" style="margin-top:12px"><span>⏰ N<span id="niv2">1</span> <span style="background:#22c55e;padding:2px 12px;border-radius:10px">●</span></span><span>⏰ Temps restant : <span id="temps">0:45</span></span></div>
+            <h2 style="margin:18px 0 5px">Entoure le suffixe</h2>
+            <p style="font-size:19px;font-weight:bold;color:#1e3a8a" id="question">Dans le mot règlement, le suffixe est :</p>
+            <div style="background:#f1f5f9;border-radius:12px;padding:14px;text-align:left;font-weight:bold">Le suffixe est placé APRÈS le radical pour former un nouveau mot.</div>
+            <div id="options" style="margin-top:12px"></div>
+            <p id="msg" style="font-weight:bold"></p>
+            <button onclick="showPage('accueil')" style="background:#64748b;color:white;border:0;padding:12px 18px;border-radius:10px">⬅ Retour matières</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let total=0, score=0, qIndex=0, niveau=1, timerInt, temps=45;
+    let data={
+    1:[
+    {q:"Dans le mot règlement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot formation, le suffixe est :", opts:["tion","ment","ssion"], rep:0},
+    {q:"Dans le mot permission, le suffixe est :", opts:["ssion","ment","tion"], rep:0},
+    {q:"Dans le mot lentement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot construction, le suffixe est :", opts:["tion","ment","ssion"], rep:0},
+    {q:"Dans le mot discussion, le suffixe est :", opts:["ssion","ment","tion"], rep:0},
+    {q:"Dans le mot doucement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot attention, le suffixe est :", opts:["tion","ment","ssion"], rep:0},
+    {q:"Dans le mot mission, le suffixe est :", opts:["ssion","tion","ment"], rep:0},
+    {q:"Dans le mot mouvement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    ],
+    2:[
+    {q:"Dans le mot calmement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot expression, le suffixe est :", opts:["ssion","tion","ment"], rep:0},
+    {q:"Dans le mot éducation, le suffixe est :", opts:["tion","ment","ssion"], rep:0},
+    {q:"Dans le mot rapidement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot profession, le suffixe est :", opts:["ssion","tion","ment"], rep:0},
+    {q:"Dans le mot invitation, le suffixe est :", opts:["tion","ssion","ment"], rep:0},
+    {q:"Dans le mot gentiment, le suffixe est :", opts:["ment","ssion","tion"], rep:0},
+    {q:"Dans le mot correction, le suffixe est :", opts:["tion","ment","ssion"], rep:0},
+    {q:"Dans le mot passion, le suffixe est :", opts:["ssion","tion","ment"], rep:0},
+    {q:"Dans le mot finalement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    ],
+    3:[
+    {q:"Dans le mot courageusement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot compréhension, le suffixe est :", opts:["ssion","tion","ment"], rep:0},
+    {q:"Dans le mot transformation, le suffixe est :", opts:["tion","ment","ssion"], rep:0},
+    {q:"Dans le mot heureusement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot transmission, le suffixe est :", opts:["ssion","tion","ment"], rep:0},
+    {q:"Dans le mot organisation, le suffixe est :", opts:["tion","ssion","ment"], rep:0},
+    {q:"Dans le mot silencieusement, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    {q:"Dans le mot décision, le suffixe est :", opts:["ssion","tion","ment"], rep:0},
+    {q:"Dans le mot célébration, le suffixe est :", opts:["tion","ment","ssion"], rep:0},
+    {q:"Dans le mot prudemment, le suffixe est :", opts:["ment","tion","ssion"], rep:0},
+    ]};
+    function showPage(id){ document.getElementById('accueil').classList.add('hidden'); document.getElementById('jeu').classList.add('hidden'); document.getElementById(id).classList.remove('hidden'); }
+    function start(n){ niveau=n; qIndex=0; score=0; document.getElementById('nivAff').innerText=n; document.getElementById('niv2').innerText=n; document.getElementById('zoneQuiz').classList.remove('hidden'); window.scrollTo(0,400); afficher(); }
+    function afficher(){
+     if(qIndex>=10){ clearInterval(timerInt); document.getElementById('question').innerText="🎉 Niveau "+niveau+" terminé ! Score : "+score+" / 10"; document.getElementById('options').innerHTML="<button class='opt' onclick='start("+niveau+")'>🔁 Rejouer ce niveau</button>"; return; }
+     let q=data[niveau][qIndex];
+     document.getElementById('qnum').innerText=qIndex+1;
+     document.getElementById('score').innerText=score;
+     document.getElementById('question').innerText=q.q;
+     document.getElementById('msg').innerText="";
+     let div=document.getElementById('options'); div.innerHTML="";
+     q.opts.forEach((o,i)=>{
+      let b=document.createElement('button'); b.className='opt'; b.innerText=o;
+      b.onclick=()=>{ clearInterval(timerInt);
+       if(i==q.rep){ b.classList.add('correct'); score++; total++; document.getElementById('msg').innerText="✅ Bravo !"; }
+       else { b.classList.add('wrong'); document.getElementById('msg').innerText="❌ C'était : "+q.opts[q.rep]; }
+       document.getElementById('score').innerText=score; document.getElementById('total').innerText=total;
+       qIndex++; setTimeout(afficher,1000);
+      };
+      div.appendChild(b);
+     });
+     temps=45; clearInterval(timerInt);
+     timerInt=setInterval(()=>{ temps--; let m=Math.floor(temps/60); let s=temps%60; document.getElementById('temps').innerText=m+":"+(s<10?"0"+s:s); if(temps<=0){ clearInterval(timerInt); qIndex++; afficher(); } },1000);
+     document.getElementById('temps').innerText="0:45";
+    }
+</script>
+</body></html>
